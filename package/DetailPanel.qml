@@ -342,6 +342,80 @@ Item {
                 }
             }
 
+            Card {
+                id: gpuCard
+                readonly property var readings: root.source.gpu
+                theme: root.theme
+                visible: Object.keys(readings).length > 0
+
+                Column {
+                    width: parent.width
+                    spacing: 8
+
+                    Text {
+                        width: parent.width
+                        text: gpuCard.readings.name || qsTr("NVIDIA 显卡")
+                        textFormat: Text.PlainText
+                        elide: Text.ElideRight
+                        font.pixelSize: root.fontSize
+                        font.bold: true
+                        color: root.theme.text
+                    }
+
+                    Repeater {
+                        model: gpuCard.readings.fans || []
+
+                        ValueRow {
+                            required property var modelData
+                            theme: root.theme
+                            label: modelData.index === undefined ? qsTr("风扇")
+                                   : qsTr("风扇 %1").arg(modelData.index + 1)
+                            value: modelData.rpm !== undefined ? modelData.rpm + " RPM"
+                                   : modelData.percent + "%"
+                            valueColor: root.theme.fan
+                        }
+                    }
+
+                    ValueRow {
+                        theme: root.theme
+                        visible: gpuCard.readings.temperature !== undefined
+                        label: qsTr("显卡温度")
+                        value: visible ? gpuCard.readings.temperature + "℃" : ""
+                        valueColor: root.temperatureColor(gpuCard.readings.temperature)
+                    }
+
+                    ValueRow {
+                        theme: root.theme
+                        visible: gpuCard.readings.utilization !== undefined
+                        label: qsTr("GPU 利用率")
+                        value: visible ? gpuCard.readings.utilization + "%" : ""
+                    }
+
+                    ValueRow {
+                        theme: root.theme
+                        visible: gpuCard.readings.totalKiB !== undefined
+                        label: qsTr("显存")
+                        value: visible ? Format.kibToGiB(gpuCard.readings.usedKiB) + " / "
+                                        + Format.kibToGiB(gpuCard.readings.totalKiB) + " GiB" : ""
+                        valueColor: root.theme.memory
+                    }
+
+                    ValueRow {
+                        theme: root.theme
+                        visible: gpuCard.readings.graphicsMHz !== undefined
+                        label: qsTr("核心频率")
+                        value: visible ? gpuCard.readings.graphicsMHz + " MHz" : ""
+                    }
+
+                    ValueRow {
+                        theme: root.theme
+                        visible: gpuCard.readings.memoryMHz !== undefined
+                        label: qsTr("显存频率")
+                        value: visible ? gpuCard.readings.memoryMHz + " MHz" : ""
+                    }
+                }
+            }
+
             // --------------------------------------------- power and cooling
             // Only drawn when the machine actually reports one of the two: an
             // empty card would be worse than no card.

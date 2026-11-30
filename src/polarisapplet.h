@@ -96,6 +96,7 @@ class PolarisApplet : public DApplet
     // Every power source that answered, the first one being what the dock line
     // shows: [{ source, watts }].
     Q_PROPERTY(QVariantList powerReadings READ powerReadings NOTIFY dataChanged FINAL)
+    Q_PROPERTY(QVariantMap gpu READ gpu NOTIFY dataChanged FINAL)
     Q_PROPERTY(QVariantList powerHistory READ powerHistory NOTIFY dataChanged FINAL)
     Q_PROPERTY(QVariantList fanHistory READ fanHistory NOTIFY dataChanged FINAL)
     Q_PROPERTY(QVariantList loadAverage READ loadAverage NOTIFY dataChanged FINAL)
@@ -163,6 +164,7 @@ public:
     QString dockStyle() const { return m_dockStyle; }
     int fanScaleRpm() const { return m_fanScaleRpm; }
     QVariantList powerReadings() const { return m_powerReadings; }
+    QVariantMap gpu() const { return m_gpu; }
     QVariantList powerHistory() const { return m_powerHistory.values(); }
     QVariantList fanHistory() const { return m_fanHistory.values(); }
     QVariantList loadAverage() const { return m_loadAverage; }
@@ -238,6 +240,7 @@ private:
     int m_fanMaximum = 0;
     int m_fanCeiling = 0;
     QVariantList m_powerReadings;
+    QVariantMap m_gpu;
     qreal m_swapUsedKiB = 0;
     qreal m_swapTotalKiB = 0;
     qreal m_netDownloadTotal = 0;

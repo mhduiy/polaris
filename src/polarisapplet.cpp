@@ -328,6 +328,7 @@ void PolarisApplet::refreshSensors(qint64 elapsedMs)
     // counter reports the same thing but is root-only, and a hwmon chip reports
     // one device of its own — a gpu, usually.
     m_powerReadings.clear();
+    m_gpu = polaris::readGpu();
     const auto record = [this](const QString &source, qreal watts) {
         QVariantMap entry;
         entry.insert(QStringLiteral("source"), source);
@@ -336,9 +337,10 @@ void PolarisApplet::refreshSensors(qint64 elapsedMs)
     };
     // The graphics card does not need the helper — the driver answers a normal
     // user — so it is recorded whatever the other sources do.
-    const auto recordGpu = [&record] {
-        if (const std::optional<polaris::GpuPower> gpu = polaris::readGpuPower())
-            record(gpu->name.isEmpty() ? QStringLiteral("gpu") : gpu->name, gpu->watts);
+    const auto recordGpu = [this, &record] {
+        const QVariant watts = m_gpu.value(QStringLiteral("watts"));
+        if (watts.isValid())
+            record(m_gpu.value(QStringLiteral("name"), QStringLiteral("gpu")).toString(), watts.toReal());
     };
 
     if (const std::optional<qreal> battery = polaris::readBatteryPowerWatts()) {
